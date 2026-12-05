@@ -73,7 +73,6 @@ func main() {
 			modules.HandleEmojiVV(v)
 			modules.HandleAntiLink(v)
 			modules.HandleAutoSave(v)
-			modules.HandleAutoReact(v)
 
 			modules.HandleAFK(v)
 			modules.HandleBombMove(v)
