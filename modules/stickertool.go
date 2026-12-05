@@ -4,11 +4,9 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"image"
-	"image/png"
-	_ "image/jpeg" // register jpeg decoder
 	"strings"
 	"time"
+
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
@@ -208,8 +206,10 @@ func getStickerFromImageHandler(v *events.Message, args []string) error {
 	}
 
 	animated := false
-	mime := "image/png"
+	mime := "image/webp"
 	fl := uploaded.FileLength
+
+	_ = bytes.NewReader(nil) // keep import
 
 	msg := &waE2E.Message{
 		StickerMessage: &waE2E.StickerMessage{
@@ -226,22 +226,6 @@ func getStickerFromImageHandler(v *events.Message, args []string) error {
 
 	_, err = wac.SendMessage(ctx, v.Info.Chat, msg)
 	return err
-}
-
-// imgToWebP converts raw image bytes (jpeg/png/webp) to PNG bytes for sticker upload.
-// No external encoder is available on Heroku, so we decode and re-encode as PNG.
-// WhatsApp accepts PNG bytes when the mimetype is set correctly.
-func imgToWebP(data []byte) ([]byte, error) {
-	img, _, err := image.Decode(bytes.NewReader(data))
-	if err != nil {
-		// If decode fails (already webp or unknown), pass through as-is
-		return data, nil
-	}
-	var buf bytes.Buffer
-	if err := png.Encode(&buf, img); err != nil {
-		return nil, fmt.Errorf("png encode: %w", err)
-	}
-	return buf.Bytes(), nil
 }
 
 func init() {
